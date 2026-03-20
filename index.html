@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Albuk CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #0d9488;
+    --teal-light: #14b8a6;
+    --teal-dark: #0f766e;
+    --purple: #7c3aed;
+    --purple-light: #a78bfa;
+    --bg: #0a0f0e;
+    --surface: #111918;
+    --surface2: #1a2422;
+    --surface3: #1f2e2b;
+    --border: #1e3330;
+    --text: #e2f0ee;
+    --text-muted: #6b9994;
+    --text-dim: #4a7571;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --success: #10b981;
+    --info: #3b82f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, #0a2420 100%);
+    padding: 18px 16px 14px;
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
+  .brand span { color: var(--teal-light); }
+  .add-btn {
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .add-btn:active { background: var(--teal-dark); }
+
+  /* DASHBOARD STATS */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-card {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--teal-light);
+    display: block;
+  }
+  .stat-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* FILTER TABS */
+  .filters {
+    display: flex; gap: 6px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .filter-btn.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: white;
+    font-weight: 500;
+  }
+
+  /* ALERTS BANNER */
+  .alerts-banner {
+    margin: 12px 16px;
+    background: linear-gradient(135deg, #3b1a00, #2a1500);
+    border: 1px solid #92400e;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .alerts-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--warning);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .alert-item {
+    font-size: 13px;
+    color: #fcd34d;
+    padding: 4px 0;
+    border-top: 1px solid #451f00;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .alert-item:first-of-type { border-top: none; }
+  .alert-dot { width: 6px; height: 6px; background: var(--warning); border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+
+  /* CLIENT LIST */
+  .clients-wrap { padding: 0 16px 100px; }
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 16px 0 8px;
+  }
+
+  .client-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .client-card:active { border-color: var(--teal); }
+  .client-header {
+    display: flex; align-items: flex-start;
+    padding: 14px 14px 10px;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .client-avatar {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .client-main { flex: 1; min-width: 0; }
+  .client-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .client-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .stage-badge {
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 3px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .client-body {
+    padding: 0 14px 14px;
+    display: none;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .client-body.open { display: block; }
+
+  .detail-row {
+    display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-start;
+  }
+  .detail-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 80px;
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+  .detail-val {
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+    word-break: break-word;
+  }
+  .detail-val a { color: var(--teal-light); text-decoration: none; }
+  .url-chip {
+    display: inline-block;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    color: var(--teal-light);
+    margin: 2px 4px 2px 0;
+    cursor: pointer;
+  }
+  .url-chip.primary { border-color: var(--teal); background: rgba(13,148,136,0.1); }
+
+  .pending-tag {
+    display: inline-block;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: #fca5a5;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    margin: 2px 4px 2px 0;
+  }
+
+  .services-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .service-chip {
+    font-size: 11px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    color: var(--purple-light);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+
+  .amount-row {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px;
+    margin: 10px 0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .amount-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--teal-light);
+  }
+  .amount-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .action-row { display: flex; gap: 8px; margin-top: 12px; }
+  .btn {
+    flex: 1; border: none; border-radius: 8px;
+    padding: 9px 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-edit { background: var(--surface3); color: var(--text); border: 1px solid var(--border); }
+  .btn-delete { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+  .btn-whatsapp { background: rgba(16,185,129,0.1); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.2); flex: 2; }
+  .btn:active { opacity: 0.7; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200; overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; align-items: flex-start; padding: 16px; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    width: 100%; max-width: 480px;
+    margin: auto;
+    padding: 20px;
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 18px;
+    color: var(--teal-light);
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--teal);
+  }
+  .form-textarea { min-height: 70px; resize: vertical; }
+  .form-select option { background: #1a2422; }
+
+  .url-fields { display: flex; flex-direction: column; gap: 6px; }
+  .url-field-row { display: flex; gap: 6px; align-items: center; }
+  .url-field-row input { flex: 1; }
+  .url-primary-label {
+    font-size: 10px; color: var(--teal-light);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .add-url-btn {
+    font-size: 12px; color: var(--teal-light);
+    background: none; border: none; cursor: pointer;
+    padding: 4px 0; text-align: left;
+  }
+
+  .checkbox-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .checkbox-label {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: border-color 0.15s;
+  }
+  .checkbox-label input { accent-color: var(--teal); }
+  .checkbox-label:has(input:checked) { border-color: var(--purple); background: rgba(124,58,237,0.1); color: var(--purple-light); }
+
+  .modal-btns { display: flex; gap: 8px; margin-top: 18px; }
+  .btn-save { flex: 2; background: var(--teal); color: white; border: none; border-radius: 10px; padding: 12px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .btn-save:active { background: var(--teal-dark); }
+  .btn-cancel { flex: 1; background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; }
+
+  /* STAGE COLORS */
+  .stage-prospect { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  .stage-proposal { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .stage-negotiation { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+  .stage-active { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+  .stage-stalled { background: rgba(239,68,68,0.15); color: #fca5a5; }
+  .stage-done { background: rgba(107,114,128,0.15); color: #9ca3af; }
+
+  /* AVATAR COLORS */
+  .av0 { background: rgba(13,148,136,0.2); color: var(--teal-light); }
+  .av1 { background: rgba(124,58,237,0.2); color: var(--purple-light); }
+  .av2 { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .av3 { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .av4 { background: rgba(59,130,246,0.2); color: #93c5fd; }
+  .av5 { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+
+  /* PAY STATUS */
+  .pay-paid { color: var(--success); }
+  .pay-partial { color: var(--warning); }
+  .pay-unpaid { color: var(--danger); }
+  .pay-pending { color: var(--text-muted); }
+
+  /* SOURCE BADGE */
+  .source-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--surface3);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .source-jiji { background: rgba(245,158,11,0.1); color: #fcd34d; border-color: rgba(245,158,11,0.3); }
+  .source-walk-in { background: rgba(16,185,129,0.1); color: #6ee7b7; border-color: rgba(16,185,129,0.2); }
+  .source-referral { background: rgba(124,58,237,0.1); color: var(--purple-light); border-color: rgba(124,58,237,0.2); }
+  .source-whatsapp { background: rgba(59,130,246,0.1); color: #93c5fd; border-color: rgba(59,130,246,0.2); }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+  .search-wrap { padding: 10px 16px 0; }
+  .search-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--teal); }
+
+  .notes-field {
+    background: rgba(245,158,11,0.05);
+    border: 1px solid rgba(245,158,11,0.15);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: #fde68a;
+    margin-top: 6px;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="brand">Albuk <span>CRM</span></div>
+    <button class="add-btn" onclick="openAddModal()">+ New Client</button>
+  </div>
+</div>
+
+<div class="stats-row" id="statsRow"></div>
+
+<div class="search-wrap">
+  <input class="search-input" placeholder="🔍  Search clients..." oninput="renderClients()" id="searchInput">
+</div>
+
+<div class="filters" id="filtersRow"></div>
+
+<div id="alertsBanner"></div>
+
+<div class="clients-wrap" id="clientsList"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">New Client</div>
+
+    <div class="form-group">
+      <label class="form-label">Business Name *</label>
+      <input class="form-input" id="f-name" placeholder="e.g. Ramina Snacks">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Contact Name</label>
+      <input class="form-input" id="f-contact" placeholder="e.g. Rachel">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone (WhatsApp)</label>
+      <input class="form-input" id="f-phone" placeholder="07xx xxx xxx" type="tel">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">URLs (mark primary ✓)</label>
+      <div class="url-fields" id="urlFields"></div>
+      <button class="add-url-btn" onclick="addUrlField()">+ Add another URL</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Stage</label>
+      <select class="form-select" id="f-stage">
+        <option value="prospect">🔵 Prospect – Just identified</option>
+        <option value="proposal">🟡 Proposal – Sent / delivered</option>
+        <option value="negotiation">🟣 Negotiation – Discussing terms</option>
+        <option value="active">🟢 Active – Work underway / done</option>
+        <option value="stalled">🔴 Stalled – No response / stuck</option>
+        <option value="done">⚫ Done – Closed out</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Lead Source</label>
+      <select class="form-select" id="f-source">
+        <option value="walk-in">Walk-in / In person</option>
+        <option value="referral">Referral</option>
+        <option value="whatsapp">WhatsApp</option>
+        <option value="jiji">Jiji</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Agreed Services</label>
+      <div class="checkbox-group">
+        <label class="checkbox-label"><input type="checkbox" value="Landing Page"> Landing Page</label>
+        <label class="checkbox-label"><input type="checkbox" value="WhatsApp Catalogue"> WA Catalogue</label>
+        <label class="checkbox-label"><input type="checkbox" value="WhatsApp Automation"> WA Automation</label>
+        <label class="checkbox-label"><input type="checkbox" value="Meta Ads"> Meta Ads</label>
+        <label class="checkbox-label"><input type="checkbox" value="Full Bundle"> Full Bundle</label>
+        <label class="checkbox-label"><input type="checkbox" value="Training"> Training</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Amount Agreed (KES)</label>
+      <input class="form-input" id="f-amount" placeholder="e.g. 8000" type="number">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Monthly Retainer (KES)</label>
+      <input class="form-input" id="f-retainer" placeholder="e.g. 1500 (if any)" type="number">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Payment Status</label>
+      <select class="form-select" id="f-payment">
+        <option value="pending">Pending – Not yet agreed</option>
+        <option value="unpaid">Unpaid – Agreed, not paid</option>
+        <option value="partial">Partial – Deposit received</option>
+        <option value="paid">Paid – Full payment received</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">What is Pending / Next Step</label>
+      <textarea class="form-textarea" id="f-pending" placeholder="e.g. Awaiting principal approval, Schedule training, Send invoice..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="f-notes" placeholder="Any context, follow-up dates, preferences..."></textarea>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveClient()">Save Client</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'albuk_crm_v2';
+  let clients = [];
+  let editingId = null;
+  let activeFilter = 'all';
+  let urlFieldCount = 0;
+
+  const STAGES = {
+    prospect: { label: 'Prospect', cls: 'stage-prospect' },
+    proposal: { label: 'Proposal Sent', cls: 'stage-proposal' },
+    negotiation: { label: 'Negotiating', cls: 'stage-negotiation' },
+    active: { label: 'Active', cls: 'stage-active' },
+    stalled: { label: 'Stalled', cls: 'stage-stalled' },
+    done: { label: 'Done', cls: 'stage-done' },
+  };
+
+  const PAY = {
+    paid: { label: 'Paid ✓', cls: 'pay-paid' },
+    partial: { label: 'Partial', cls: 'pay-partial' },
+    unpaid: { label: 'Unpaid', cls: 'pay-unpaid' },
+    pending: { label: 'TBD', cls: 'pay-pending' },
+  };
+
+  const SOURCES = {
+    'walk-in': { label: 'Walk-in', cls: 'source-walk-in' },
+    referral: { label: 'Referral', cls: 'source-referral' },
+    whatsapp: { label: 'WhatsApp', cls: 'source-whatsapp' },
+    jiji: { label: 'Jiji', cls: 'source-jiji' },
+    other: { label: 'Other', cls: 'source-badge' },
+  };
+
+  const AV_COLS = ['av0','av1','av2','av3','av4','av5'];
+
+  function load() {
+    try { clients = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch { clients = []; }
+    // Pre-load sample data if empty
+    if (clients.length === 0) {
+      clients = [
+        {
+          id: uid(), name: 'Ramina Snacks', contact: 'Rachel', phone: '',
+          urls: [{ url: 'https://albuksystems.github.io/ramina-v1', primary: false }, { url: 'https://albuksystems.github.io/ramina-v2', primary: true }],
+          stage: 'proposal', source: 'walk-in',
+          services: ['Landing Page'],
+          amount: 8000, retainer: 0,
+          payment: 'pending',
+          pending: 'Awaiting principal approval from supplier',
+          notes: 'Rachel is the contact. Latest URL is v2.'
+        },
+        {
+          id: uid(), name: 'Mercy Apparel', contact: 'Mercy', phone: '',
+          urls: [{ url: 'https://albuksystems.github.io/mercy-apparel', primary: true }],
+          stage: 'proposal', source: 'walk-in',
+          services: ['Landing Page', 'WhatsApp Catalogue'],
+          amount: 11500, retainer: 0,
+          payment: 'pending',
+          pending: 'Proposal delivered. Awaiting reply.',
+          notes: ''
+        },
+        {
+          id: uid(), name: 'Paul Collections', contact: 'Paul', phone: '',
+          urls: [],
+          stage: 'stalled', source: 'walk-in',
+          services: ['Training'],
+          amount: 0, retainer: 0,
+          payment: 'pending',
+          pending: 'Interested but prefers self-management. Schedule training session — at risk of losing.',
+          notes: 'Paul wants to learn to manage himself. Keep engagement going.'
+        },
+        {
+          id: uid(), name: "Liberty Shop", contact: 'Ronald', phone: '',
+          urls: [],
+          stage: 'prospect', source: 'walk-in',
+          services: [],
+          amount: 0, retainer: 0,
+          payment: 'pending',
+          pending: 'Initial contact done. Qualifying conversation in progress.',
+          notes: ''
+        },
+        {
+          id: uid(), name: 'Cayman Jack Fresh Water', contact: '', phone: '',
+          urls: [{ url: 'https://albuksystems.github.io/cayman-jack', primary: true }],
+          stage: 'active', source: 'walk-in',
+          services: ['Landing Page'],
+          amount: 8000, retainer: 0,
+          payment: 'paid',
+          pending: '',
+          notes: 'KES 290/pack. Makutano Complex, Mlolongo.'
+        }
+      ];
+      save();
+    }
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+
+  function avColor(name) {
+    let h = 0; for (let c of name) h = (h + c.charCodeAt(0)) % AV_COLS.length;
+    return AV_COLS[h];
+  }
+
+  function initials(name) {
+    return name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  }
+
+  function fmtKES(n) {
+    if (!n || n === 0) return '—';
+    return 'KES ' + Number(n).toLocaleString();
+  }
+
+  // ---- STATS ----
+  function renderStats() {
+    const total = clients.length;
+    const active = clients.filter(c => c.stage === 'active').length;
+    const stalled = clients.filter(c => c.stage === 'stalled').length;
+    const revenue = clients.filter(c=>c.payment==='paid').reduce((s,c)=>s+(+c.amount||0),0);
+
+    document.getElementById('statsRow').innerHTML = `
+      <div class="stat-card"><span class="stat-num">${total}</span><div class="stat-label">Total</div></div>
+      <div class="stat-card"><span class="stat-num" style="color:#6ee7b7">${active}</span><div class="stat-label">Active</div></div>
+      <div class="stat-card"><span class="stat-num" style="color:#fca5a5">${stalled}</span><div class="stat-label">Stalled</div></div>
+      <div class="stat-card"><span class="stat-num" style="font-size:14px;color:#fcd34d">${revenue>0?'KES '+Math.round(revenue/1000)+'K':'—'}</span><div class="stat-label">Collected</div></div>
+    `;
+  }
+
+  // ---- FILTERS ----
+  function renderFilters() {
+    const tabs = [
+      { key: 'all', label: 'All' },
+      { key: 'prospect', label: '🔵 Prospect' },
+      { key: 'proposal', label: '🟡 Proposal' },
+      { key: 'negotiation', label: '🟣 Negotiating' },
+      { key: 'active', label: '🟢 Active' },
+      { key: 'stalled', label: '🔴 Stalled' },
+      { key: 'done', label: '⚫ Done' },
+    ];
+    document.getElementById('filtersRow').innerHTML = tabs.map(t => `
+      <button class="filter-btn ${activeFilter===t.key?'active':''}" onclick="setFilter('${t.key}')">${t.label}</button>
+    `).join('');
+  }
+
+  function setFilter(f) { activeFilter = f; renderFilters(); renderClients(); }
+
+  // ---- ALERTS ----
+  function renderAlerts() {
+    const alerts = [];
+    clients.forEach(c => {
+      if (c.stage === 'stalled') alerts.push(`${c.name}: Stalled — ${c.pending || 'follow up needed'}`);
+      else if (c.stage === 'proposal' && c.pending) alerts.push(`${c.name}: ${c.pending}`);
+    });
+    const el = document.getElementById('alertsBanner');
+    if (alerts.length === 0) { el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="alerts-banner">
+      <div class="alerts-title">⚠ Needs Attention (${alerts.length})</div>
+      ${alerts.map(a=>`<div class="alert-item"><div class="alert-dot"></div><div>${a}</div></div>`).join('')}
+    </div>`;
+  }
+
+  // ---- CLIENT LIST ----
+  function renderClients() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    let filtered = clients.filter(c => {
+      if (activeFilter !== 'all' && c.stage !== activeFilter) return false;
+      if (q && !c.name.toLowerCase().includes(q) && !c.contact.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const el = document.getElementById('clientsList');
+    if (filtered.length === 0) {
+      el.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div>No clients found</div>`;
+      return;
+    }
+
+    const stageOrder = ['stalled','proposal','negotiation','prospect','active','done'];
+    filtered.sort((a,b) => stageOrder.indexOf(a.stage) - stageOrder.indexOf(b.stage));
+
+    el.innerHTML = filtered.map(c => {
+      const stage = STAGES[c.stage] || STAGES.prospect;
+      const pay = PAY[c.payment] || PAY.pending;
+      const src = SOURCES[c.source] || SOURCES.other;
+      const av = avColor(c.name);
+      const primaryUrl = c.urls?.find(u=>u.primary) || c.urls?.[0];
+
+      const urlChips = (c.urls||[]).map(u => `
+        <span class="url-chip ${u.primary?'primary':''}" onclick="window.open('${u.url}','_blank')" title="${u.url}">
+          ${u.primary?'★ ':''}<span style="max-width:160px;display:inline-block;vertical-align:bottom;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${u.url.replace('https://','')}</span>
+        </span>`).join('');
+
+      const serviceChips = (c.services||[]).map(s=>`<span class="service-chip">${s}</span>`).join('');
+      const pendingHtml = c.pending ? `<div class="pending-tag">⏳ ${c.pending}</div>` : '';
+
+      const waUrl = c.phone ? `https://wa.me/254${c.phone.replace(/^0/,'').replace(/\s/,'')}` : '';
+
+      return `
+        <div class="client-card" id="card-${c.id}">
+          <div class="client-header" onclick="toggleCard('${c.id}')">
+            <div class="client-avatar ${av}">${initials(c.name)}</div>
+            <div class="client-main">
+              <div class="client-name">${c.name}</div>
+              <div class="client-sub">
+                ${c.contact ? c.contact + ' &nbsp;·&nbsp; ' : ''}
+                <span class="source-badge ${src.cls}">${src.label}</span>
+              </div>
+            </div>
+            <span class="stage-badge ${stage.cls}">${stage.label}</span>
+          </div>
+          <div class="client-body" id="body-${c.id}">
+            ${urlChips ? `<div class="detail-row"><div class="detail-label">URLs</div><div class="detail-val">${urlChips}</div></div>` : ''}
+            ${c.services?.length ? `<div class="detail-row"><div class="detail-label">Services</div><div class="detail-val"><div class="services-chips">${serviceChips}</div></div></div>` : ''}
+            <div class="amount-row">
+              <div><div class="amount-val">${fmtKES(c.amount)}</div><div class="amount-label">Setup / One-off</div></div>
+              <div style="text-align:right"><div class="amount-val" style="font-size:13px">${c.retainer ? fmtKES(c.retainer)+'/mo' : '—'}</div><div class="amount-label">Monthly</div></div>
+              <div style="text-align:right"><div class="amount-val ${pay.cls}" style="font-size:14px">${pay.label}</div><div class="amount-label">Payment</div></div>
+            </div>
+            ${pendingHtml ? `<div class="detail-row"><div class="detail-label">Pending</div><div class="detail-val">${pendingHtml}</div></div>` : ''}
+            ${c.notes ? `<div class="detail-row"><div class="detail-label">Notes</div><div class="detail-val"><div class="notes-field">${c.notes}</div></div></div>` : ''}
+            <div class="action-row">
+              ${waUrl ? `<button class="btn btn-whatsapp" onclick="window.open('${waUrl}')">💬 WhatsApp</button>` : ''}
+              <button class="btn btn-edit" onclick="openEditModal('${c.id}')">✏ Edit</button>
+              <button class="btn btn-delete" onclick="deleteClient('${c.id}')">🗑</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleCard(id) {
+    const body = document.getElementById('body-'+id);
+    body.classList.toggle('open');
+  }
+
+  function deleteClient(id) {
+    if (!confirm('Remove this client?')) return;
+    clients = clients.filter(c => c.id !== id);
+    save(); render();
+  }
+
+  // ---- MODAL ----
+  function addUrlField(val='', isPrimary=false) {
+    const wrap = document.getElementById('urlFields');
+    const row = document.createElement('div');
+    row.className = 'url-field-row';
+    row.id = 'urlrow-' + urlFieldCount;
+    const idx = urlFieldCount;
+    row.innerHTML = `
+      <input class="form-input" placeholder="https://albuksystems.github.io/..." value="${val}" id="urlval-${idx}">
+      <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="radio" name="primaryUrl" value="${idx}" ${isPrimary?'checked':''} style="accent-color:var(--teal)">
+        <span class="url-primary-label">Primary</span>
+      </label>
+      <button style="background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;padding:0 4px;" onclick="document.getElementById('urlrow-${idx}').remove()">×</button>
+    `;
+    wrap.appendChild(row);
+    urlFieldCount++;
+  }
+
+  function getUrlsFromForm() {
+    const rows = document.querySelectorAll('#urlFields .url-field-row');
+    const urls = [];
+    let primaryVal = document.querySelector('input[name="primaryUrl"]:checked')?.value;
+    rows.forEach(row => {
+      const idx = row.id.replace('urlrow-','');
+      const val = document.getElementById('urlval-'+idx)?.value.trim();
+      if (val) urls.push({ url: val, primary: primaryVal === idx });
+    });
+    return urls;
+  }
+
+  function getServicesFromForm() {
+    return [...document.querySelectorAll('.checkbox-group input:checked')].map(i=>i.value);
+  }
+
+  function openAddModal() {
+    editingId = null;
+    document.getElementById('modalTitle').textContent = 'New Client';
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-contact').value = '';
+    document.getElementById('f-phone').value = '';
+    document.getElementById('f-stage').value = 'prospect';
+    document.getElementById('f-source').value = 'walk-in';
+    document.getElementById('f-amount').value = '';
+    document.getElementById('f-retainer').value = '';
+    document.getElementById('f-payment').value = 'pending';
+    document.getElementById('f-pending').value = '';
+    document.getElementById('f-notes').value = '';
+    document.querySelectorAll('.checkbox-group input').forEach(i=>i.checked=false);
+    document.getElementById('urlFields').innerHTML = '';
+    urlFieldCount = 0;
+    addUrlField('', true);
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function openEditModal(id) {
+    const c = clients.find(x=>x.id===id);
+    if (!c) return;
+    editingId = id;
+    document.getElementById('modalTitle').textContent = 'Edit Client';
+    document.getElementById('f-name').value = c.name;
+    document.getElementById('f-contact').value = c.contact || '';
+    document.getElementById('f-phone').value = c.phone || '';
+    document.getElementById('f-stage').value = c.stage;
+    document.getElementById('f-source').value = c.source || 'walk-in';
+    document.getElementById('f-amount').value = c.amount || '';
+    document.getElementById('f-retainer').value = c.retainer || '';
+    document.getElementById('f-payment').value = c.payment || 'pending';
+    document.getElementById('f-pending').value = c.pending || '';
+    document.getElementById('f-notes').value = c.notes || '';
+    document.querySelectorAll('.checkbox-group input').forEach(i => {
+      i.checked = (c.services||[]).includes(i.value);
+    });
+    document.getElementById('urlFields').innerHTML = '';
+    urlFieldCount = 0;
+    const urls = c.urls || [];
+    if (urls.length === 0) addUrlField('', true);
+    else urls.forEach((u,i) => addUrlField(u.url, u.primary || i===0));
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function saveClient() {
+    const name = document.getElementById('f-name').value.trim();
+    if (!name) { alert('Business name is required'); return; }
+    const data = {
+      name,
+      contact: document.getElementById('f-contact').value.trim(),
+      phone: document.getElementById('f-phone').value.trim(),
+      urls: getUrlsFromForm(),
+      stage: document.getElementById('f-stage').value,
+      source: document.getElementById('f-source').value,
+      services: getServicesFromForm(),
+      amount: +document.getElementById('f-amount').value || 0,
+      retainer: +document.getElementById('f-retainer').value || 0,
+      payment: document.getElementById('f-payment').value,
+      pending: document.getElementById('f-pending').value.trim(),
+      notes: document.getElementById('f-notes').value.trim(),
+    };
+    if (editingId) {
+      const idx = clients.findIndex(c=>c.id===editingId);
+      if (idx > -1) clients[idx] = { ...clients[idx], ...data };
+    } else {
+      clients.unshift({ id: uid(), ...data });
+    }
+    save(); closeModal(); render();
+  }
+
+  function render() {
+    renderStats();
+    renderFilters();
+    renderAlerts();
+    renderClients();
+  }
+
+  // close modal on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  load(); render();
+</script>
+</body>
+</html>
